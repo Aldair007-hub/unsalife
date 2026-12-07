@@ -1,15 +1,16 @@
 import java.io.*;
+import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Scanner;
 
 public class Sesion {
 
     private Estudiante estudiante;
     private Fecha hoy;
     private HashMap<String, Integer> contadores = new HashMap<>();
+    private BaseDatos bd = new BaseDatos();
 
     public Sesion() {
         this.hoy = new Fecha(new Date());
@@ -33,91 +34,117 @@ public class Sesion {
         return hoy;
     }
 
-    public String generarId(String prefijo) {
+    public String getNombreBD() {
+        return bd.getNombreBD() + " (MySQL)";
+    }
+
+    public String getError() {
+        return bd.getError();
+    }
+
+    private int siguienteNumero(String prefijo) {
         int numero = 1;
         if (contadores.containsKey(prefijo)) {
             numero = contadores.get(prefijo) + 1;
         }
         contadores.put(prefijo, numero);
-        return prefijo + "-" + numero;
+        return numero;
     }
 
-    public String archivoDatos(String correo) {
-        return "unsalife_" + correo.trim().toLowerCase() + ".dat";
+    public String generarId(String prefijo) {
+        return prefijo + "-" + siguienteNumero(prefijo);
     }
 
-    private String archivoHistorial(String correo) {
-        return "historial_" + correo.trim().toLowerCase() + ".txt";
+    private boolean guardarContador(String prefijo) {
+        return bd.guardarContador(prefijo, contadores.get(prefijo));
     }
 
-    public String getArchivoDatos() {
-        return archivoDatos(estudiante.getCorreo());
+    public int cargar(String correo) {
+        if (!bd.conectar()) {
+            return 2;
+        }
+        try {
+            HashMap<String, Integer> leidos = bd.leerContadores();
+            Estudiante leido = bd.leerEstudiante(correo);
+            contadores = leidos;
+            if (leido == null) {
+                return 1;
+            }
+            estudiante = leido;
+            return 0;
+        } catch (SQLException e) {
+            return 2;
+        }
     }
 
-    public String getArchivoHistorial() {
-        return archivoHistorial(estudiante.getCorreo());
+    public boolean guardarEstudiante() {
+        return bd.insertarEstudiante(estudiante) && guardarContador("EST");
     }
 
+    public boolean guardarPresupuesto(Presupuesto p) {
+        return bd.insertarPresupuesto(p, estudiante.getIdEstudiante()) && guardarContador("PRE");
+    }
+
+    public boolean guardarGasto(Gasto g, String idPresupuesto) {
+        return bd.insertarGasto(g, idPresupuesto) && guardarContador("GAS");
+    }
+
+    public boolean guardarMeta(MetaAcademica m) {
+        return bd.insertarMeta(m, estudiante.getIdEstudiante()) && guardarContador("META");
+    }
+
+    public boolean guardarTarea(Tarea t, MetaAcademica m) {
+        return bd.insertarTarea(t, m.getIdMeta()) && guardarContador("TAR");
+    }
+
+    public boolean completarTarea(Tarea t) {
+        return bd.completarTarea(t.getId());
+    }
+
+    public boolean guardarActividad(Actividad a) {
+        return bd.insertarActividad(a, estudiante.getIdEstudiante()) && guardarContador("ACT");
+    }
+
+    public boolean completarActividad(Actividad a) {
+        return bd.completarActividad(a.getId());
+    }
+
+    public boolean guardarReporte(ReporteMensual r) {
+        return bd.guardarReporte(r, estudiante.getIdEstudiante());
+    }
+
+    public HashMap<String, Double> gastosPorCategoria(Fecha fecha) {
+        if (!bd.conectar()) {
+            return estudiante.gastosPorCategoria(fecha);
+        }
+        try {
+            return bd.gastosPorCategoria(estudiante.getIdEstudiante(), fecha.getMes(), fecha.getAnio());
+        } catch (SQLException e) {
+            return estudiante.gastosPorCategoria(fecha);
+        }
+    }
+
+    public boolean registrarHistorial(String accion) {
+        int numero = siguienteNumero("HIS");
+        return bd.insertarHistorial(numero, estudiante.getIdEstudiante(), accion) && guardarContador("HIS");
+    }
+
+    public ArrayList<String> leerHistorial() {
+        if (!bd.conectar()) {
+            return new ArrayList<String>();
+        }
+        try {
+            return bd.leerHistorial(estudiante.getIdEstudiante());
+        } catch (SQLException e) {
+            return new ArrayList<String>();
+        }
+    }
     public String getArchivoReporte(ReporteMensual reporte) {
         String mes = "" + reporte.getMes();
         if (reporte.getMes() < 10) {
             mes = "0" + mes;
         }
         return "reporte_" + estudiante.getCorreo().trim().toLowerCase() + "_" + reporte.getAnio() + "-" + mes + ".txt";
-    }
-
-    public int cargar(String correo) {
-        try {
-            ObjectInputStream fileIn = new ObjectInputStream(new FileInputStream(archivoDatos(correo)));
-            Estudiante leido = (Estudiante) fileIn.readObject();
-            HashMap<String, Integer> leidos = (HashMap<String, Integer>) fileIn.readObject();
-            fileIn.close();
-            estudiante = leido;
-            contadores = leidos;
-            return 0;
-        } catch (FileNotFoundException e) {
-            return 1;
-        } catch (IOException e) {
-            return 2;
-        } catch (ClassNotFoundException e) {
-            return 2;
-        }
-    }
-
-    public boolean guardar() {
-        try {
-            ObjectOutputStream fileOut = new ObjectOutputStream(new FileOutputStream(getArchivoDatos()));
-            fileOut.writeObject(estudiante);
-            fileOut.writeObject(contadores);
-            fileOut.close();
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    public boolean registrarHistorial(String accion) {
-        try {
-            PrintWriter fileOut = new PrintWriter(new FileWriter(getArchivoHistorial(), true));
-            fileOut.println(new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new Date()) + " | " + accion);
-            fileOut.close();
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    public ArrayList<String> leerHistorial() {
-        ArrayList<String> lineas = new ArrayList<>();
-        try {
-            Scanner fileIn = new Scanner(new FileReader(getArchivoHistorial()));
-            while (fileIn.hasNextLine()) {
-                lineas.add(fileIn.nextLine());
-            }
-            fileIn.close();
-        } catch (FileNotFoundException e) {
-        }
-        return lineas;
     }
 
     public boolean exportarReporte(ReporteMensual reporte) {
