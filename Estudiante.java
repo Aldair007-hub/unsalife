@@ -31,14 +31,10 @@ public class Estudiante implements Serializable {
         return reportes;
     }
 
-    public ReporteMensual generarReporte(Fecha fecha) {
-        int mes = fecha.getMes();
-        int anio = fecha.getAnio();
-        double total = 0;
+    public HashMap<String, Double> gastosPorCategoria(Fecha fecha) {
         HashMap<String, Double> porCategoria = new HashMap<>();
         Presupuesto p = buscarPresupuesto(fecha);
         if (p != null) {
-            total = p.calcularTotalGastado();
             for (Gasto g : p.getGastos()) {
                 double acumulado = 0;
                 if (porCategoria.containsKey(g.getCategoria())) {
@@ -46,6 +42,21 @@ public class Estudiante implements Serializable {
                 }
                 porCategoria.put(g.getCategoria(), acumulado + g.getMonto());
             }
+        }
+        return porCategoria;
+    }
+
+    public ReporteMensual generarReporte(Fecha fecha) {
+        return generarReporte(fecha, gastosPorCategoria(fecha));
+    }
+
+    public ReporteMensual generarReporte(Fecha fecha, HashMap<String, Double> porCategoria) {
+        int mes = fecha.getMes();
+        int anio = fecha.getAnio();
+        double total = 0;
+        Presupuesto p = buscarPresupuesto(fecha);
+        if (p != null) {
+            total = p.calcularTotalGastado();
         }
 
         int metasCumplidas = 0;

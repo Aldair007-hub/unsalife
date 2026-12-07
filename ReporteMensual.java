@@ -45,6 +45,10 @@ public class ReporteMensual implements Serializable {
         return actividadesRealizadas;
     }
 
+    public HashMap<String, Double> getGastosPorCategoria() {
+        return gastosPorCategoria;
+    }
+
     public String generarGrafico() {
         String texto = "Gastos por categoría - " + Fecha.textoMesAnio(mes, anio) + "\n";
         if (gastosPorCategoria.isEmpty() || totalGastos <= 0) {

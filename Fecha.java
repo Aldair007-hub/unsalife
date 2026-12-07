@@ -24,6 +24,16 @@ public class Fecha implements Serializable {
         this.anio = Integer.parseInt(new SimpleDateFormat("yyyy").format(fecha));
     }
 
+    public Fecha(String textoSQL) {
+        this.anio = Integer.parseInt(textoSQL.substring(0, 4));
+        this.mes = Integer.parseInt(textoSQL.substring(5, 7));
+        this.dia = Integer.parseInt(textoSQL.substring(8, 10));
+    }
+
+    public String paraSQL() {
+        return anio + "-" + dosDigitos(mes) + "-" + dosDigitos(dia);
+    }
+
     public int getDia() {
         return dia;
     }

@@ -337,7 +337,6 @@ public class Main extends JFrame {
         panelNorte.add(panelEstadoPrincipal);
         ventanaPrincipal.add(panelNorte, BorderLayout.NORTH);
 
-        // Margen izquierdo para que las tablas no toquen el borde de la ventana
         JPanel margenIzquierdo = new JPanel();
         margenIzquierdo.setBackground(COLOR_FONDO);
         ventanaPrincipal.add(margenIzquierdo, BorderLayout.WEST);
@@ -656,7 +655,6 @@ public class Main extends JFrame {
         JPanel panelIzquierdo = new JPanel(new BorderLayout(0, 8));
         panelIzquierdo.setBackground(COLOR_FONDO);
 
-        // Bloque 1: Crear presupuesto
         JPanel bloque1 = new JPanel(new BorderLayout(0, 4));
         bloque1.setBackground(COLOR_PANEL);
 
@@ -691,7 +689,6 @@ public class Main extends JFrame {
         bloque1.add(b1Sur, BorderLayout.SOUTH);
         panelIzquierdo.add(bloque1, BorderLayout.NORTH);
 
-        // Bloque 2: Registrar gasto
         JPanel bloque2 = new JPanel(new BorderLayout(0, 4));
         bloque2.setBackground(COLOR_FONDO_BLOQUE);
         pfGasto.setBackground(COLOR_FONDO_BLOQUE);
@@ -731,7 +728,6 @@ public class Main extends JFrame {
         bloque2.add(b2Sur, BorderLayout.SOUTH);
         panelIzquierdo.add(bloque2, BorderLayout.CENTER);
 
-        // Bloque 3: Consultar presupuesto
         JPanel bloque3 = new JPanel(new GridLayout(0, 1, 0, 2));
         bloque3.setBackground(COLOR_PANEL);
 
@@ -760,7 +756,6 @@ public class Main extends JFrame {
         contenedorIzquierdo.add(panelIzquierdo, BorderLayout.NORTH);
         ventanaGastos.add(contenedorIzquierdo, BorderLayout.WEST);
 
-        // Panel derecho con estado en 2 líneas y tabla con título
         JPanel centro = new JPanel(new BorderLayout(0, 6));
         centro.setBackground(COLOR_FONDO);
 
@@ -1067,7 +1062,6 @@ private void inicializarVentanaMetas() {
         JPanel panelIzquierdo = new JPanel(new BorderLayout(0, 8));
         panelIzquierdo.setBackground(COLOR_FONDO);
 
-        // Bloque 1: Nueva meta académica
         JPanel colMeta = new JPanel(new BorderLayout(0, 4));
         colMeta.setBackground(COLOR_PANEL);
 
@@ -1111,7 +1105,6 @@ private void inicializarVentanaMetas() {
         colMeta.add(mSur, BorderLayout.SOUTH);
         panelIzquierdo.add(colMeta, BorderLayout.NORTH);
 
-        // Bloque 2: Nueva tarea asociada
         Color fondoTarea = COLOR_FONDO_BLOQUE;
         pfTarea.setBackground(fondoTarea);
         JPanel colTarea = new JPanel(new BorderLayout(0, 4));
@@ -1159,7 +1152,6 @@ private void inicializarVentanaMetas() {
         colTarea.add(tSur, BorderLayout.SOUTH);
         panelIzquierdo.add(colTarea, BorderLayout.CENTER);
 
-        // Bloque 3: Completar tarea (selector proporcionado sin estirarse)
         JPanel bloqueAccion = new JPanel(new BorderLayout(0, 4));
         bloqueAccion.setBackground(COLOR_PANEL);
 
@@ -1198,7 +1190,6 @@ private void inicializarVentanaMetas() {
         contenedorIzquierdo.add(panelIzquierdo, BorderLayout.NORTH);
         ventanaMetas.add(contenedorIzquierdo, BorderLayout.WEST);
 
-        // Panel derecho con aviso y tablas con título
         JPanel centro = new JPanel(new BorderLayout(0, 8));
         centro.setBackground(COLOR_FONDO);
 
@@ -1212,7 +1203,6 @@ private void inicializarVentanaMetas() {
         JPanel zonaTablas = new JPanel(new BorderLayout(0, 12));
         zonaTablas.setBackground(COLOR_FONDO);
 
-        // Sección Tabla 1: Metas académicas
         JPanel seccionTablaMetas = new JPanel(new BorderLayout(0, 4));
         seccionTablaMetas.setBackground(COLOR_FONDO);
 
@@ -1243,7 +1233,6 @@ private void inicializarVentanaMetas() {
         }
         seccionTablaMetas.add(panelTablaMetas, BorderLayout.CENTER);
 
-        // Sección Tabla 2: Tareas asociadas
         JPanel envolturaTablaTareas = new JPanel(new BorderLayout());
         envolturaTablaTareas.setBackground(COLOR_FONDO);
 
@@ -1516,7 +1505,6 @@ private void inicializarVentanaMetas() {
         JPanel panelIzquierdo = new JPanel(new BorderLayout(0, 10));
         panelIzquierdo.setBackground(COLOR_FONDO);
 
-        // Bloque 1: Nueva actividad (botón centrado)
         JPanel bloque1 = new JPanel(new BorderLayout(0, 4));
         bloque1.setBackground(COLOR_PANEL);
 
@@ -1553,7 +1541,6 @@ private void inicializarVentanaMetas() {
         bloque1.add(bloque1Sur, BorderLayout.SOUTH);
         panelIzquierdo.add(bloque1, BorderLayout.NORTH);
 
-        // Bloque 2: Gestionar actividades (botón centrado)
         JPanel bloque2 = new JPanel(new GridLayout(0, 1, 0, 3));
         bloque2.setBackground(COLOR_FONDO_BLOQUE);
 
@@ -1586,7 +1573,6 @@ private void inicializarVentanaMetas() {
         contenedorIzquierdo.add(panelIzquierdo, BorderLayout.NORTH);
         ventanaActividades.add(contenedorIzquierdo, BorderLayout.WEST);
 
-        // Panel derecho con resumen y tabla
         JPanel centro = new JPanel(new BorderLayout(0, 6));
         centro.setBackground(COLOR_FONDO);
 
@@ -1765,7 +1751,6 @@ private void inicializarVentanaMetas() {
         JPanel panelIzquierdo = new JPanel(new BorderLayout(0, 10));
         panelIzquierdo.setBackground(COLOR_FONDO);
 
-        // Bloque 1: Modo de consulta
         JPanel bloque1 = new JPanel(new GridLayout(0, 1, 0, 2));
         bloque1.setBackground(COLOR_PANEL);
 
@@ -1789,7 +1774,6 @@ private void inicializarVentanaMetas() {
         bloque1.add(fila3);
         panelIzquierdo.add(bloque1, BorderLayout.NORTH);
 
-        // Bloque 2: Período y acciones (botones centrados)
         JPanel bloque2 = new JPanel(new GridLayout(0, 1, 0, 3));
         bloque2.setBackground(COLOR_FONDO_BLOQUE);
 
@@ -1823,7 +1807,6 @@ private void inicializarVentanaMetas() {
         contenedorIzquierdo.add(panelIzquierdo, BorderLayout.NORTH);
         ventanaReportes.add(contenedorIzquierdo, BorderLayout.WEST);
 
-        // Panel derecho con resumen y tabla
         JPanel centro = new JPanel(new BorderLayout(0, 6));
         centro.setBackground(COLOR_FONDO);
 

@@ -20,6 +20,15 @@ public class Gasto implements Serializable {
         this.fechaRegistro = new Date();
     }
 
+    public Gasto(String idGasto, double monto, String categoria, Fecha fecha, String descripcion, Date fechaRegistro) {
+        this.idGasto = idGasto;
+        this.monto = monto;
+        this.categoria = categoria;
+        this.fecha = fecha;
+        this.descripcion = descripcion;
+        this.fechaRegistro = fechaRegistro;
+    }
+
     public String getIdGasto() {
         return idGasto;
     }
