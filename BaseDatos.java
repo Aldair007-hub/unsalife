@@ -7,7 +7,6 @@ import java.util.HashMap;
 
 public class BaseDatos {
 
-    // Datos de conexion: cada integrante cambia el usuario y la clave por los de su MySQL.
     private String nombreBD = "unsalife";
     private String url = "jdbc:mysql://localhost:3306/unsalife?useSSL=false&allowPublicKeyRetrieval=true";
     private String usuario = "root";
@@ -24,9 +23,6 @@ public class BaseDatos {
         return error;
     }
 
-    // ---------------------------------------------------------------
-    // Conexion (pasos vistos en clase: driver, URL, DriverManager)
-    // ---------------------------------------------------------------
     public boolean conectar() {
         if (conexion != null) {
             try {
@@ -38,9 +34,8 @@ public class BaseDatos {
             }
         }
         try {
-            // cargamos el driver
+            
             Class.forName("com.mysql.cj.jdbc.Driver");
-            // creamos el objeto Connection a traves de DriverManager
             conexion = DriverManager.getConnection(url, usuario, clave);
             return true;
         } catch (ClassNotFoundException cnfe) {
@@ -52,12 +47,6 @@ public class BaseDatos {
         return false;
     }
 
-    // ---------------------------------------------------------------
-    // Metodos auxiliares de SQL
-    // ---------------------------------------------------------------
-
-    // Convierte un String de Java en un literal de SQL: lo recorta al largo de la
-    // columna y duplica las comillas simples para que no rompan la sentencia.
     private String texto(String valor, int maximo) {
         if (valor.length() > maximo) {
             valor = valor.substring(0, maximo);
@@ -78,7 +67,6 @@ public class BaseDatos {
         return "FALSE";
     }
 
-    // Ejecuta INSERT, UPDATE o DELETE. Devuelve las filas afectadas o -1 si falla.
     private int ejecutar(String sql) {
         if (!conectar()) {
             return -1;
@@ -94,9 +82,6 @@ public class BaseDatos {
         }
     }
 
-    // ---------------------------------------------------------------
-    // Contadores de codigos
-    // ---------------------------------------------------------------
     public HashMap<String, Integer> leerContadores() throws SQLException {
         HashMap<String, Integer> contadores = new HashMap<>();
         Statement miStatement = conexion.createStatement();
@@ -117,9 +102,6 @@ public class BaseDatos {
         return filas >= 0;
     }
 
-    // ---------------------------------------------------------------
-    // INSERT / UPDATE / DELETE
-    // ---------------------------------------------------------------
     public boolean insertarEstudiante(Estudiante e) {
         return ejecutar("INSERT INTO estudiante (idEstudiante, nombre, correo) VALUES ("
                 + texto(e.getIdEstudiante(), 20) + ", " + texto(e.getNombre(), 100) + ", "
@@ -168,7 +150,6 @@ public class BaseDatos {
         return ejecutar("UPDATE actividad SET completada = TRUE WHERE idActividad = " + texto(idActividad, 20)) >= 0;
     }
 
-    // Si el reporte del mes ya existia se borra y se vuelve a insertar con los datos nuevos.
     public boolean guardarReporte(ReporteMensual r, String idEstudiante) {
         String est = texto(idEstudiante, 20);
         String rep = texto(r.getIdReporte(), 20);
@@ -199,11 +180,6 @@ public class BaseDatos {
                 + numero + ", " + texto(idEstudiante, 20) + ", " + texto(ahora, 19) + ", " + texto(accion, 255) + ")") >= 0;
     }
 
-    // ---------------------------------------------------------------
-    // SELECT
-    // ---------------------------------------------------------------
-
-    // Devuelve el estudiante con todos sus datos, o null si el correo no esta registrado.
     public Estudiante leerEstudiante(String correo) throws SQLException {
         Statement miStatement = conexion.createStatement();
         ResultSet losDatos = miStatement.executeQuery(
@@ -272,7 +248,6 @@ public class BaseDatos {
         miStatement.close();
     }
 
-    // Se ordena por longitud y luego por codigo para que META-9 quede antes que META-10.
     private void leerMetas(Estudiante est, String id) throws SQLException {
         Statement miStatement = conexion.createStatement();
         ResultSet losDatos = miStatement.executeQuery(
@@ -325,7 +300,6 @@ public class BaseDatos {
     }
 
     private void leerReportes(Estudiante est, String id) throws SQLException {
-        // primero los gastos por categoria de todos los reportes del estudiante
         HashMap<String, HashMap<String, Double>> categorias = new HashMap<>();
         Statement miStatement = conexion.createStatement();
         ResultSet losDatos = miStatement.executeQuery(
@@ -356,7 +330,6 @@ public class BaseDatos {
         miStatement.close();
     }
 
-    // Gastos del mes sumados por categoria: SELECT con JOIN, SUM y GROUP BY.
     public HashMap<String, Double> gastosPorCategoria(String idEstudiante, int mes, int anio) throws SQLException {
         HashMap<String, Double> porCategoria = new HashMap<>();
         Statement miStatement = conexion.createStatement();
@@ -373,7 +346,6 @@ public class BaseDatos {
         return porCategoria;
     }
 
-    // Historial del estudiante, del mas antiguo al mas reciente.
     public ArrayList<String> leerHistorial(String idEstudiante) throws SQLException {
         ArrayList<String> lineas = new ArrayList<>();
         Statement miStatement = conexion.createStatement();
